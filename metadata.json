@@ -1,0 +1,6 @@
+{
+  "name": "Sweet Cravings",
+  "description": "Every Slice Tells a Sweet Story. Premium handcrafted cakes, wedding tiers, and gourmet pastries in Guwahati, Assam since 2021.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

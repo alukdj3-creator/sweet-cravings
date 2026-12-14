@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global storefront settings, business details, editorial copy, and live theme colors controlled by the owner admin.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "businessType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "shortLocation": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "established": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "whatsappNumber": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]{8,20}$" },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "openingHours": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "heroHeading": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "heroSubheading": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "heroCtaExplore": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "heroCtaOrder": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "heroImage": { "type": "string", "minLength": 1, "maxLength": 160000 },
+        "aboutEyebrow": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "aboutHeading": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "aboutParagraph1": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "aboutParagraph2": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "whyHeading": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "whyItems": { "type": "array", "description": "Up to 8 bakery promise highlights." },
+        "theme": { "type": "object", "description": "Hex palette overrides for the website." },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "brandName",
+        "tagline",
+        "businessType",
+        "location",
+        "shortLocation",
+        "established",
+        "phone",
+        "whatsappNumber",
+        "email",
+        "openingHours",
+        "heroHeading",
+        "heroSubheading",
+        "heroCtaExplore",
+        "heroCtaOrder",
+        "heroImage",
+        "aboutEyebrow",
+        "aboutHeading",
+        "aboutParagraph1",
+        "aboutParagraph2",
+        "whyHeading",
+        "whyItems",
+        "theme",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Cake": {
+      "title": "Cake",
+      "description": "Catalog cake entry managed by the owner admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "basePrice": { "type": "number" },
+        "categories": { "type": "array" },
+        "shortMeta": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "ingredients": { "type": "array" },
+        "servings": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "prepTime": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "egglessAvailable": { "type": "boolean" },
+        "image": { "type": "string", "maxLength": 160000 },
+        "artVariant": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "featuredTag": { "type": "string", "maxLength": 50 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "name",
+        "basePrice",
+        "categories",
+        "shortMeta",
+        "description",
+        "ingredients",
+        "servings",
+        "prepTime",
+        "egglessAvailable",
+        "image",
+        "artVariant",
+        "sortOrder",
+        "active",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Showcase photo card in the Sweet Cravings gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "occasion": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 160000 },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "linkedCakeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sortOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "title",
+        "occasion",
+        "image",
+        "caption",
+        "linkedCakeId",
+        "sortOrder",
+        "published",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer testimonial shown on the storefront.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "cakeOrdered": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "rating": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "name",
+        "role",
+        "quote",
+        "cakeOrdered",
+        "rating",
+        "sortOrder",
+        "published",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Owner admin identity record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Singleton siteConfig/main document storing business info, copy, and theme colors."
+    },
+    "/cakes/{cakeId}": {
+      "schema": { "$ref": "#/entities/Cake" },
+      "description": "Individual cake menu documents."
+    },
+    "/gallery/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Individual gallery photo cards."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Individual customer review cards."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Owner admin verification document."
+    }
+  }
+}

@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  --sc-cream: #FAF6F0;
+  --sc-cream-card: #FFFDF9;
+  --sc-blush: #F7E6E8;
+  --sc-blush-deep: #EED1D6;
+  --sc-cocoa: #3D2314;
+  --sc-cocoa-hover: #583521;
+  --sc-cocoa-muted: #705446;
+  --sc-hairline: #E8DCD2;
+}
+
+@theme inline {
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-cream: var(--sc-cream);
+  --color-cream-card: var(--sc-cream-card);
+  --color-blush: var(--sc-blush);
+  --color-blush-deep: var(--sc-blush-deep);
+  --color-cocoa: var(--sc-cocoa);
+  --color-cocoa-hover: var(--sc-cocoa-hover);
+  --color-cocoa-muted: var(--sc-cocoa-muted);
+  --color-hairline: var(--sc-hairline);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--sc-cream);
+    color: var(--sc-cocoa);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

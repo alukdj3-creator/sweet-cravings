@@ -1,0 +1,445 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnerAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'alukdj3@gmail.com';
+    }
+
+    function isHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isStringList(listVal, minItems, maxItems, maxItemLen) {
+      return listVal is list
+        && listVal.size() >= minItems
+        && listVal.size() <= maxItems
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= maxItemLen));
+    }
+
+    function isValidTheme(theme) {
+      return theme is map
+        && theme.keys().hasAll([
+          'cream',
+          'creamCard',
+          'blush',
+          'blushDeep',
+          'cocoa',
+          'cocoaHover',
+          'cocoaMuted',
+          'hairline'
+        ])
+        && theme.keys().hasOnly([
+          'cream',
+          'creamCard',
+          'blush',
+          'blushDeep',
+          'cocoa',
+          'cocoaHover',
+          'cocoaMuted',
+          'hairline'
+        ])
+        && isHexColor(theme.cream)
+        && isHexColor(theme.creamCard)
+        && isHexColor(theme.blush)
+        && isHexColor(theme.blushDeep)
+        && isHexColor(theme.cocoa)
+        && isHexColor(theme.cocoaHover)
+        && isHexColor(theme.cocoaMuted)
+        && isHexColor(theme.hairline);
+    }
+
+    function isValidWhyItems(items) {
+      return items is list
+        && items.size() >= 1
+        && items.size() <= 8
+        && items[0] is map
+        && items[0].keys().hasAll(['index', 'title', 'detail'])
+        && items[0].keys().hasOnly(['index', 'title', 'detail'])
+        && isBoundedString(items[0].index, 1, 10)
+        && isBoundedString(items[0].title, 1, 80)
+        && isBoundedString(items[0].detail, 1, 280);
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'brandName',
+          'tagline',
+          'businessType',
+          'location',
+          'shortLocation',
+          'established',
+          'phone',
+          'whatsappNumber',
+          'email',
+          'openingHours',
+          'heroHeading',
+          'heroSubheading',
+          'heroCtaExplore',
+          'heroCtaOrder',
+          'heroImage',
+          'aboutEyebrow',
+          'aboutHeading',
+          'aboutParagraph1',
+          'aboutParagraph2',
+          'whyHeading',
+          'whyItems',
+          'theme',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'brandName',
+          'tagline',
+          'businessType',
+          'location',
+          'shortLocation',
+          'established',
+          'phone',
+          'whatsappNumber',
+          'email',
+          'openingHours',
+          'heroHeading',
+          'heroSubheading',
+          'heroCtaExplore',
+          'heroCtaOrder',
+          'heroImage',
+          'aboutEyebrow',
+          'aboutHeading',
+          'aboutParagraph1',
+          'aboutParagraph2',
+          'whyHeading',
+          'whyItems',
+          'theme',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isBoundedString(data.brandName, 1, 80)
+        && isBoundedString(data.tagline, 1, 140)
+        && isBoundedString(data.businessType, 1, 100)
+        && isBoundedString(data.location, 1, 120)
+        && isBoundedString(data.shortLocation, 1, 80)
+        && isBoundedString(data.established, 2, 10)
+        && isBoundedString(data.phone, 6, 30)
+        && isBoundedString(data.whatsappNumber, 8, 20)
+        && data.whatsappNumber.matches('^[0-9]{8,20}$')
+        && isBoundedString(data.email, 3, 120)
+        && isBoundedString(data.openingHours, 2, 60)
+        && isBoundedString(data.heroHeading, 2, 160)
+        && isBoundedString(data.heroSubheading, 2, 400)
+        && isBoundedString(data.heroCtaExplore, 1, 50)
+        && isBoundedString(data.heroCtaOrder, 1, 50)
+        && isBoundedString(data.heroImage, 1, 160000)
+        && isBoundedString(data.aboutEyebrow, 1, 100)
+        && isBoundedString(data.aboutHeading, 1, 160)
+        && isBoundedString(data.aboutParagraph1, 1, 600)
+        && isBoundedString(data.aboutParagraph2, 1, 600)
+        && isBoundedString(data.whyHeading, 1, 100)
+        && isValidWhyItems(data.whyItems)
+        && isValidTheme(data.theme)
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidCake(data) {
+      return data.keys().hasAll([
+          'name',
+          'basePrice',
+          'categories',
+          'shortMeta',
+          'description',
+          'ingredients',
+          'servings',
+          'prepTime',
+          'egglessAvailable',
+          'image',
+          'artVariant',
+          'sortOrder',
+          'active',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'basePrice',
+          'categories',
+          'shortMeta',
+          'description',
+          'ingredients',
+          'servings',
+          'prepTime',
+          'egglessAvailable',
+          'image',
+          'artVariant',
+          'featuredTag',
+          'sortOrder',
+          'active',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isBoundedString(data.name, 1, 100)
+        && data.basePrice is number && data.basePrice > 0 && data.basePrice <= 100000
+        && isStringList(data.categories, 1, 6, 40)
+        && isBoundedString(data.shortMeta, 1, 120)
+        && isBoundedString(data.description, 1, 500)
+        && isStringList(data.ingredients, 1, 12, 80)
+        && isBoundedString(data.servings, 1, 80)
+        && isBoundedString(data.prepTime, 1, 80)
+        && data.egglessAvailable is bool
+        && isBoundedString(data.image, 0, 160000)
+        && isBoundedString(data.artVariant, 1, 40)
+        && (!('featuredTag' in data) || isBoundedString(data.featuredTag, 0, 50))
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.active is bool
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidGalleryPhoto(data) {
+      return data.keys().hasAll([
+          'title',
+          'occasion',
+          'image',
+          'caption',
+          'linkedCakeId',
+          'sortOrder',
+          'published',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'occasion',
+          'image',
+          'caption',
+          'linkedCakeId',
+          'sortOrder',
+          'published',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isBoundedString(data.title, 1, 100)
+        && isBoundedString(data.occasion, 1, 100)
+        && isBoundedString(data.image, 1, 160000)
+        && isBoundedString(data.caption, 1, 300)
+        && isBoundedString(data.linkedCakeId, 1, 128)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.published is bool
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'name',
+          'role',
+          'quote',
+          'cakeOrdered',
+          'rating',
+          'sortOrder',
+          'published',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'role',
+          'quote',
+          'cakeOrdered',
+          'rating',
+          'sortOrder',
+          'published',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isBoundedString(data.name, 1, 80)
+        && isBoundedString(data.role, 1, 100)
+        && isBoundedString(data.quote, 1, 400)
+        && isBoundedString(data.cakeOrdered, 1, 100)
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.published is bool
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['email', 'role', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'role', 'updatedAt'])
+        && data.email == 'alukdj3@gmail.com'
+        && data.role == 'owner'
+        && data.updatedAt == request.time;
+    }
+
+    // --- Collection Rules ---
+
+    // Startup connectivity check document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    // Singleton storefront settings, story, and live theme palette
+    match /siteConfig/{configId} {
+      allow get: if configId == 'main';
+      allow list: if false;
+      allow create: if isValidId(configId)
+        && configId == 'main'
+        && isOwnerAdmin()
+        && isValidSiteConfig(incoming());
+      allow update: if isValidId(configId)
+        && configId == 'main'
+        && isOwnerAdmin()
+        && isValidSiteConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName',
+          'tagline',
+          'businessType',
+          'location',
+          'shortLocation',
+          'established',
+          'phone',
+          'whatsappNumber',
+          'email',
+          'openingHours',
+          'heroHeading',
+          'heroSubheading',
+          'heroCtaExplore',
+          'heroCtaOrder',
+          'heroImage',
+          'aboutEyebrow',
+          'aboutHeading',
+          'aboutParagraph1',
+          'aboutParagraph2',
+          'whyHeading',
+          'whyItems',
+          'theme',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // Cakes Catalog
+    match /cakes/{cakeId} {
+      allow get: if isValidId(cakeId) && (existing().active == true || isOwnerAdmin());
+      allow list: if existing().active == true || isOwnerAdmin();
+      allow create: if isValidId(cakeId) && isOwnerAdmin() && isValidCake(incoming());
+      allow update: if isValidId(cakeId)
+        && isOwnerAdmin()
+        && isValidCake(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'basePrice',
+          'categories',
+          'shortMeta',
+          'description',
+          'ingredients',
+          'servings',
+          'prepTime',
+          'egglessAvailable',
+          'image',
+          'artVariant',
+          'featuredTag',
+          'sortOrder',
+          'active',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if isValidId(cakeId) && isOwnerAdmin();
+    }
+
+    // Gallery Showcase
+    match /gallery/{photoId} {
+      allow get: if isValidId(photoId) && (existing().published == true || isOwnerAdmin());
+      allow list: if existing().published == true || isOwnerAdmin();
+      allow create: if isValidId(photoId) && isOwnerAdmin() && isValidGalleryPhoto(incoming());
+      allow update: if isValidId(photoId)
+        && isOwnerAdmin()
+        && isValidGalleryPhoto(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'occasion',
+          'image',
+          'caption',
+          'linkedCakeId',
+          'sortOrder',
+          'published',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if isValidId(photoId) && isOwnerAdmin();
+    }
+
+    // Customer Reviews
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (existing().published == true || isOwnerAdmin());
+      allow list: if existing().published == true || isOwnerAdmin();
+      allow create: if isValidId(reviewId) && isOwnerAdmin() && isValidReview(incoming());
+      allow update: if isValidId(reviewId)
+        && isOwnerAdmin()
+        && isValidReview(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'role',
+          'quote',
+          'cakeOrdered',
+          'rating',
+          'sortOrder',
+          'published',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if isValidId(reviewId) && isOwnerAdmin();
+    }
+
+    // Owner Admin Identity Record
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid)
+        && isSignedIn()
+        && request.auth.uid == adminUid
+        && isOwnerAdmin();
+      allow list: if false;
+      allow create: if isValidId(adminUid)
+        && isSignedIn()
+        && request.auth.uid == adminUid
+        && isOwnerAdmin()
+        && isValidAdminDoc(incoming());
+      allow update: if isValidId(adminUid)
+        && isSignedIn()
+        && request.auth.uid == adminUid
+        && isOwnerAdmin()
+        && isValidAdminDoc(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}
